@@ -53,6 +53,6 @@ its ```run``` method, which returns the observations of the loggers
 at the requested time points as a data.frame object.
 
 # Examples
-  1. [Simulate an SIR model using the Gillespie method](Gillepie_SIR)
-  2. [Simulate an agent based SEIR model](Agent_SEIR)
+  1. [Simulate an SIR model using the Gillespie method](Gillepie SIR)
+  2. [Simulate an agent based SEIR model](Agent SEIR)
 
