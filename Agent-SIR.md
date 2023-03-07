@@ -67,7 +67,7 @@ The following defines two spontaneous state transitions
   * becoming infectious: "I" -> "R"
   * recovery: "I" -> "R"
 and a contact transition
-  * "I" +"S" -> "I" + "E" ~ m, which means an agent with a state "I" contacts an agent with state "S", the first agent's state remains "I" while the contact's state becomes "E". The contact is specified by "m".
+  * "I" +"S" -> "I" + "E" ~ m, which means an agent with a state "I" contacts an agent with state "S", the first agent's state remains "I" while the contact's state becomes "E". The contact rule is specified by "m".
 
 ```
   sim$addTransition("E"->"I", sigma)
