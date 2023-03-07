@@ -2,7 +2,7 @@
 
 ## Parameters
 
-```
+```r
 library(ABM)
 # the population size
 N = 10000
@@ -17,7 +17,7 @@ gamma = 0.2
 ## An exponential random number generator
 We need this to handle the special case that the rate is 0, which should return ```Inf```. The ```rexp``` function does not cut it.
 
-```
+```r
 wait.exp = function(rate) if (rate == 0) Inf else rexp(1, rate)
 ```
 
@@ -26,7 +26,7 @@ An SIR model's state can be characterized by three values, the number of suscept
 
 The state of an agent is an R list. At most one of the value can be unnamed, others must be named. The names are called domains, and their values can be any R value. 
 
-```
+```r
 sim = Simulation$new()
 # the initial state
 sim$state = list(S=N-I0, I=I0, R=0)
@@ -36,7 +36,7 @@ sim$state = list(S=N-I0, I=I0, R=0)
 The Gillespie method works because it assumes exponential waiting times for all events. When the earlier event happens, and the state of the system changes, the other events become invalid. So we need to regenerate them. Because of the memoryless property, this is done by unscheduling all events, then recalculate and reschedule new events. The following function does so.
 
 Note that an event is defined by the event time and an event handler. Different types of events can then be characterized by the event handler.
-```
+```r
 reschedule = function(time, agent) {
   clearEvents(agent)
   state = getState(agent)
@@ -58,7 +58,7 @@ An event handler take 3 arguments
   * sim is an external pointer to the Simulation object.
   * agent is the agent that the event is scheduled to
 
-```
+```r
 # The infection event handler
 handler.infect = function(time, sim, agent) {
   x = getState(agent)
@@ -84,7 +84,7 @@ Without an a logger, no observations will be made. When the state of an agent ch
   * agent: the agent which state will be logged, NULL meaning the simulation object
   * state: the domain (i.e., name) of the state to log
 
-```
+```r
 # log the S state of the simulation.
 sim$addLogger(newStateLogger(name="S", agent=NULL, state="S"))
 sim$addLogger(newStateLogger("I", NULL, "I"))
@@ -94,7 +94,7 @@ sim$addLogger(newStateLogger("R", sim$get, "R"))
 ## Run the simulation and get the observations
 
 The ```run``` method takes a vector of observation times, run the simulation, and return a data.frame of observations.
-```
+```r
 result = sim$run(0:100)
 print(result)
 ```
