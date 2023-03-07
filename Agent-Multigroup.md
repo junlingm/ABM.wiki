@@ -14,6 +14,9 @@
 
 ## Create the Simulation and Initialize the agents
 
+The state of an agent is an R list. At most one of the value can be unnamed, others must be named. The names are called domains, and their values can be any R value.
+
+In this example, there are two domains, an unnamed by denoting the infections status, and a named one specifying the group it is in.
 
 ```
   # initialize a simulation with N agents
@@ -24,12 +27,10 @@
 ```
 
 # Add Loggers
-A counter counts a specific type of event changes. It take three arguments
-  * name: the name of the counter, which is the name of the observation variable
-  * from: its meaning depends on the following argument.
-  * to: optional. If to is NULL, then counter counts the number of agents in the state that matches from. Otherwise, it logs the transitions that agent jumped from a state that matched "from" to one matched "to".
 
-A state matches if the the corresponding domains in "from" (or "to") have identical values as the agent's state.
+See the details of Counter objects and the Logger class in the [SEIR model page](Agent-SEIR).
+
+The following counts the number of agents in the states specified by "from".
 
 ```
   sim$addLogger(newCounter("S1", from=list("S", group=0)))
@@ -51,16 +52,8 @@ We create a random mixing object and add it to the simulation
 ```
 
 ## Transitions
-There are two types of transitions.
-  * Spontaneous transitions, e.g., showing system or recovery.
-  * Transitions caused by contacts.
 
-The transition rules are specified by a formula:
-  * "->" denotes the direction of transition.
-  * A contact transition needs to have two agents state specified, the agent who initiates the contact, and the contacting agent. There states are specified by the "+" operator. The first is the state of the initiator, the second is the state of the contact. 
-  * A contact transition is always associated with a contact object, which determines the contacts of an agent. The contact is specified after "~".
- 
-Each transition has to have a waiting time, which must be exponentially distributed. It can be a number specifying the rate. Though not used in the example, a transition can have a to_change_callback and a changed_callback. The first callback is a function that return a logical value. If TRUE, the transition will occur. Otherwise the transition will be prevented. The latter callback is executed after the state change happened.
+See details of transitions int he [SEIR model](Agent-SEIR).
 
 ```
   sim$addTransition("E"->"I", sigma)
