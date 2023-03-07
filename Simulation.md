@@ -52,3 +52,72 @@ Continue running the simulation after a call to ```$run``` or ```$resume``` meth
 
 The parameters and the return value are the same as the ```$run``` method above. See also the details sections above.
 
+## Add a transition
+
+### Usage
+```
+  addTransition = function(rule, waiting.time, to_change_callback = NULL, changed_callback = NULL)
+```
+
+### Arguments
+ * rule: a formula that gives the transition rule. See the details below
+ * waiting.time: an external pointer to a WaitingTime object such as one returned by newExpWaitingTime or newGammaWaitingTime, or
+a function (see the details section)
+ * to_change_callback: the R callback function to determine if the change should occur. See the details below.
+ * changed_callback: the R callback function after the change happened. See the details section.
+
+### Details 
+
+If waiting.time is a function then it should take exactly one 
+argument time, which is a numeric value holding the current value, and
+return a single numeric value for the waiting time (i.e., should not add 
+time).
+
+Formula can be used to specify either a spontaneous 
+transition change, or a transition caused by a contact.
+
+A spontaneous transition has the form from -> to, where from and
+to are state specifications. It is either a variable name holding
+a state (R list) or the list itself. The list can also be specified 
+by state(...) instead of list(...)
+
+For a spontaneous transition, the callback functions take the
+following two arguments
+  * time: the current time in the simulation
+  * agent: the agent who initiate the contact, an external pointer
+  
+A transition caused by contact, the formula needs to specify the 
+states of both the agent who initiate the contact and the contact
+agent. The two states are connected by a + sign, the one before the
++ sign is the initiator, anbd the one after the sign is the contact.
+The transition must be associated with a Contact object, using 
+a ~ operator. The Contact object must be specified by a variable name
+that hold the external pointer to the object (created by e.g., 
+the newRandomMixing function) For example, suppose S=list("S"),
+I=list("I"), and m=newRandomMixing(sim), then a possible rule 
+specifying an infectious agent contacting a susceptible agent causing 
+it to become exposed can be 
+specified by
+
+I + S -> I + list("E") ~ m
+
+For a transition caused by a contact, the callback functions take
+the third argument:
+  * contact: the contact agent, an external pointer
+
+## Add a logger
+
+### Usage
+```
+    addLogger = function(logger)
+```
+
+### Argument
+ * logger: an external pointer returned by functions like 
+newCounter or newStateLogger.
+
+### Return value
+The object itself to chain actions.
+
+### Details 
+Without adding a logger, there will be no observation of the simulation, and so no useful results.
