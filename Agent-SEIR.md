@@ -75,7 +75,7 @@ and a contact transition
   sim$addTransition("I" + "S" -> "I" + "E" ~ m, beta) #, changed_callback=changed)
 ```
 
-### Disease controls
+## Disease controls
 The transmission rate may be a time dependent function when disease control measures are considers. This is why the waiting times take the current time as input. The following example defines a waiting time which corresponds to a step function in the transmission rate beta at 
 time ```T```, and the reduction factor is ```p```.
 ```r
