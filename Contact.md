@@ -53,7 +53,8 @@ Note that, immediately before the simulation is run, while reporting the states 
 ```
     build = function()
 ```
-### Details This method is called immediately before the simulation is run, when the attached population reports the states to the simulation object. Thus this method can be considered as a callback function to notify the contact object the population state, such as its agents, states, events, and contact patterns are all initialized, so the contact pattern should finish initialization, for example, building the contact network. 
+### Details 
+This method is called immediately before the simulation is run, when the attached population reports the states to the simulation object. Thus this method can be considered as a callback function to notify the contact object the population state, such as its agents, states, events, and contact patterns are all initialized, so the contact pattern should finish initialization, for example, building the contact network. 
 
 This is needed because some contact patterns, such as a configuration-model contact network, cannot be built while adding agents one by one. It must be generated when all agents are present. This is unlike the Albert-Barabasi networkm which can be built while adding the agents.
 
@@ -70,7 +71,7 @@ to a population
 
 # Exposed C++ Functions
 
-## Creates a random-mixing contact pattern
+## Creates a random mixing pattern
 
 ### Usage
 ```
