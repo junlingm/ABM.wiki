@@ -23,7 +23,7 @@ The [Simulation](Simulation) class inherits the [Population](Population) class. 
 manages agents and their contacts. Thus, the class also inherits the [Agent](Agent)
 class. So a simulation can have its own state, and events attached
 (scheduled) to it. In addition, it also manages all the transitions, using
-its ```addTransition``` method. At last, it maintains loggers, which record
+its [[addTransition method|Simulation#Add-a-transition]]. At last, it maintains loggers, which record
 (or count) the state changes, and report their values at specified times.
 
 During a simulation the earliest event in the simulation is picked out,
