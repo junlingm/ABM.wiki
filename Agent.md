@@ -64,3 +64,11 @@ The field ```$id``` retrieves the ID of an agent. Each agent in a population get
 
 ### The C++ Pointer
 The field ```$get``` retrieves the C++ pointer to the C++ Agent object.
+
+# State of an agent
+In this framework, a state is an R list, each named component is called a domain. The value of a domain can be any R value. The list can be at most one unnamed value, which corresponds to a domain with no name. This is useful if there is only one domain.
+
+## Matching states
+A state can be matched to an R list (called a rule in this case). The state matches the rule if and only if each domain (names of the list) in rule has the same value as in state. The domains in domains of the state not listed in rule are not matched. In addition, to match to a rule, the domain values must be either a number or a character. This is usefulfor identifying state changes. See 
+[[the newCounter function|Logger#Create-a-counter]] and the [[Simulation class' addTransition method|Simulation#Add-a-transition]] for more details.
+
