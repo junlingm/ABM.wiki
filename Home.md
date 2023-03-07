@@ -43,7 +43,7 @@ We then attach ([[schedule|Agent#Schedule-an-event]]) events to agents (possibly
 the simulation object too), so that these events change the agents' state.
 For models which agents' states are defined by discrete states, such as the
 SIR epidemic model, the events are managed by the framework through state
-transitions, using rules defined by the ```addTransition``` method of
+transitions, using rules defined by the [[addTransition method|Simulation#Add-a-transition]] of
 the [Simulation](Simulation) class.
 
 At last, we add loggers to the simulation using
