@@ -10,6 +10,7 @@ The setup of a contact network model is almost identical to a random-mixing mode
   sim$addLogger(newCounter("S", "S"))
   sim$addLogger(newCounter("I", "I"))
   sim$addLogger(newCounter("R", "R"))
+  # Generate a Poisson random network with an average degree 5.
   m = newConfigurationModel(function(n) rpois(n, 5))
   sim$addContact(m)
   sim$addTransition("I"->"R", gamma)#, changed_callback=changed_IR)
