@@ -1,42 +1,85 @@
-# Simulate an agent based SEIR model
+# An Agent Based SEIR Model
+
+## Parameter values
+
+```r
+  gamma = newExpWaitingTime(0.2) # the recovery rate
+  beta = 0.4 # the transmission rate
+  sigma=0.5 # the rate leaving the latent stage and becoming infectious
+  n = 10000 # the population size
 ```
-library(ABM)
-# specify an exponential waiting time for recovery
-gamma = newExpWaitingTime(0.2)
-# specify a tansmission rate
-beta = 0.4
-# specify a exponentially distributed latent period
-sigma =newExpWaitingTime(0.5)
-# the population size
-N = 10000
-# create a simulation with N agents
-sim = Simulation$new(N)
-# define the states
-S = list("S")
-E = list("E")
-I = list("I")
-R = list("R")
-# add event loggers that counts the individuals in each state
-sim$addLogger(newCounter("S", S))
-sim$addLogger(newCounter("E", E))
-sim$addLogger(newCounter("I", I))
-sim$addLogger(newCounter("R", R))
-# create a random mixing contact that manages the population "sim"
-m = newRandomMixing(sim)
-sim$addContact(m)
-# the transition for leaving latent state anbd becoming infectious
-sim$addTransition(E->I, sigma)
-# the transition for recovery
-sim$addTransition(I->R, gamma)
-# the transition for tranmission, which is caused by the contact m
-# also note that the waiting time can be a number, which is the same
-# as newExpWaitingTime(beta)
-sim$addTransition(I + S -> I + E ~ m, beta)
-# initialize the state for each individual
-for (i in 1:N) {
-  sim$setState(i, if (i <= 5) I else S)
-}
-# run the simulation, and get a data.frame object
-result = sim$run(0:100)
-print(result)
+
+## Create a Simulation Object and Initialize the Agents
+
+A Simulation is represented by the R6 class ```Simulation```. The constructor takes a single argument: the number of agents. If it is not given, then it starts with no agents (yet a simulation itself is an agent).
+
+If a state is specified as an R value that is not a list, it is equivalent to a list with the value as the unnamed value.
+
+The following create a simulation with ```n``` agents, and initialize the states of the agent (the first 5 as list("I"), and the following are list("S")).
+
+```r
+  sim = Simulation$new(n)
+  for (i in 1:n) {
+    sim$setState(i, if (i <= 5) "I" else "S")
+  }
+```
+
+## Counters
+
+Without a logger, there will be no observations. A counter is a special type of logger that counts state changes. It take three arguments
+  * name: the name of the counter, which is the name of the observation variable
+  * from: its meaning depends on the following argument.
+  * to: optional. If to is NULL, then counter counts the number of agents in the state that matches from. Otherwise, it logs the transitions that agent jumped from a state that matched "from" to one matched "to".
+
+A state matches if the the corresponding domains in "from" (or "to") have identical values as the agent's state.
+
+```r
+  sim$addLogger(newCounter("S", "S"))
+  sim$addLogger(newCounter("I", "I"))
+  sim$addLogger(newCounter("R", "R"))
+```
+
+## Contacts
+
+Contacts of agents are managed by the Contact objects. These objects defined the contacts of an agent. We create a RandomMixing object which is a subclass of Contact. When an agent initialize the contact, it randomly select an agent in the population as the contact.
+
+The contact objects must be added to the simulation.
+
+```r
+  m = newRandomMixing()
+  sim$addContact(m)
+```
+
+## Transitions
+
+There are two types of transitions.
+  * Spontaneous transitions, e.g., showing system or recovery.
+  * Transitions caused by contacts.
+
+The transition rules are specified by a formula:
+  * "->" denotes the direction of transition.
+  * A contact transition needs to have two agents state specified, the agent who initiates the contact, and the contacting agent. There states are specified by the "+" operator. The first is the state of the initiator, the second is the state of the contact. 
+  * A contact transition is always associated with a contact object, which determines the contacts of an agent. The contact is specified after "~".
+ 
+Each transition has to have a waiting time, which must be exponentially distributed. It can be a number specifying the rate. Though not used in the example, a transition can have a to_change_callback and a changed_callback. The first callback is a function that return a logical value. If TRUE, the transition will occur. Otherwise the transition will be prevented. The latter callback is executed after the state change happened.
+
+The following defines two spontaneous state transitions 
+  * becoming infectious: "I" -> "R"
+  * recovery: "I" -> "R"
+and a contact transition
+  * "I" +"S" -> "I" + "E" ~ m, which means an agent with a state "I" contacts an agent with state "S", the first agent's state remains "I" while the contact's state becomes "E". The contact rule is specified by "m".
+
+```r
+  sim$addTransition("E"->"I", sigma)
+  sim$addTransition("I"->"R", gamma)
+  sim$addTransition("I" + "S" -> "I" + "E" ~ m, beta) #, changed_callback=changed)
+```
+
+## Run the simulation
+
+The ```run``` method takes a vector of observation times, run the simulation, and return a data.frame of observations.
+
+```r
+  result = sim$run(0:200)
+  print(result)
 ```
