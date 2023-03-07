@@ -97,7 +97,7 @@ The ```$size``` field retrieves the population size, which is an integer
  * n: an integer specifying the population size.
  
 ### Return value
-An external pointer pointing to the created C++ object of the Population class. Note that it is not the [R6 Population class] (#Population-Class) described above. Instead, the Population class' constructor, if called with a population size as the argument, calls this function to create a C++ object, which can be retrieved by the [[get method|Agent#The-C++-Pointer]].
+An external pointer pointing to the created C++ object of the Population class. Note that it is not the [R6 Population class] (#Population-Class) described above. Instead, the Population class' constructor, if called with a population size as the argument, calls this function to create a C++ object, which can be retrieved by the [[$get active field|Agent#The-C++-Pointer]].
 
 ### Details 
 The population will be created with ```n``` individuals in it. These individuals have an empty state upon created. Note that individuals can be added later by the "add" method, the initial population size is for convenience, not required
