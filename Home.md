@@ -39,7 +39,7 @@ object, populate the simulation with agents (either using the argument in
 the constructor, or use its ```addAgent``` method), and
 initialize the agents with their initial states using its ```setState``` method.
 
-We then attach ([schedule](schedule)) events to agents (possibly to the populations or
+We then attach ([[schedule|Agent#Schedule-an-event]]) events to agents (possibly to the populations or
 the simulation object too), so that these events change the agents' state.
 For models which agents' states are defined by discrete states, such as the
 SIR epidemic model, the events are managed by the framework through state
