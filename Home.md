@@ -47,9 +47,9 @@ transitions, using rules defined by the ```addTransition``` method of
 the [Simulation](Simulation) class.
 
 At last, we add loggers to the simulation using
-the [Simulation](Simulation) class' ```addLogger``` method` and either [newCounter](newCounter) or
+the [Simulation](Simulation) class' [[addLogger method|Simulation#Add-a-logger]] and either [newCounter](newCounter) or
 [newStateLogger](newStateLogger). At last, run the simulation using
-its ```run``` method, which returns the observations of the loggers
+its [[run method|Simulation#Run-the-simulation]], which returns the observations of the loggers
 at the requested time points as a data.frame object.
 
 # Examples
