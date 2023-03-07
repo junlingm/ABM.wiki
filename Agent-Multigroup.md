@@ -1,7 +1,7 @@
 # A Multi-group SEIR Model
 
 ## Parameter values
-```
+```r
   # the transmission rate matrix
   beta = matrix(c(0.4, 0.2, 0.2, 0.3), nrow=2)
   # the recovery rate
@@ -18,7 +18,7 @@ The state of an agent is an R list. At most one of the value can be unnamed, oth
 
 In this example, there are two domains, an unnamed by denoting the infections status, and a named one specifying the group it is in.
 
-```
+```r
   # initialize a simulation with N agents
   sim = Simulation$new(N)
   for (i in 1:n) {
@@ -32,7 +32,7 @@ See the details of Counter objects and the Logger class in the [SEIR model page]
 
 The following counts the number of agents in the states specified by "from".
 
-```
+```r
   sim$addLogger(newCounter("S1", from=list("S", group=0)))
   sim$addLogger(newCounter("S2", list("S", group=1)))
   sim$addLogger(newCounter("E1", list("E", group=0)))
@@ -46,7 +46,7 @@ The following counts the number of agents in the states specified by "from".
 ## Mixing Pattern
 
 We create a random mixing object and add it to the simulation
-```
+```r
   m = newRandomMixing()
   sim$addContact(m)
 ```
@@ -55,7 +55,7 @@ We create a random mixing object and add it to the simulation
 
 See details of transitions int he [SEIR model](Agent-SEIR).
 
-```
+```r
   sim$addTransition("E"->"I", sigma)
   sim$addTransition("I"->"R", gamma)
   sim$addTransition(list("I", group=0) + list("S", group=0) -> 
@@ -69,7 +69,7 @@ See details of transitions int he [SEIR model](Agent-SEIR).
 ```
 
 ## Run the Simulation
-```
+```r
   result = sim$run(0:250)
   print(result)
 ```
