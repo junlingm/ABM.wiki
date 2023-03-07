@@ -14,10 +14,10 @@ R values in it. (see [State](State)). The main task of an agent is to manage eve
 An object of the [Population](Population) class manages agents and their contacts. The
 contacts of agents are managed by Contact objects. The main functionality for
 a contact object is to provide contacts of a given individuals at a given
-time. For example, [newRandomMixing](newRandomMixing) returns such an object that finds a
+time. For example, the [[newRandomMixing function|Contact#Create-a-random-mixing-pattern) returns such an object that finds a
 random agent in the population as a contact. the effect of contacts on the
-states of agents are defined using a state transition rule. Please see
-```addTransition``` method of [Simulation](Simulation) for more details.
+states of agents are defined using a state transition rule. Please see the 
+[[Simulation class' addTransition method|Simulation#Add-a-transition]] of the for more details.
 
 # Simulation
 The [Simulation](Simulation) class inherits the [Population](Population) class. So a simulation
@@ -30,15 +30,15 @@ its [[addTransition method|Simulation#Add-a-transition]]. At last, it maintains 
 During a simulation the earliest event in the simulation is picked out,
 unscheduled (detached), and handled, which potentially causes the state
 change of the agent (or another agent in the simulation). The state change is
-then logged by loggers (see [newCounter](newCounter) and
-[newStateLogger](newStateLogger) for more details) that recognize the state
+then logged by loggers (see [[newCounter|Logger#Create-a-counter]] and
+[[newStateLogger|Logger#Create-a-state-logger]] for more details) that recognize the state
 change.
 
 # Usage
 To use this framework, we start by creating a simulation
 object, populate the simulation with agents (either using the argument in
-the constructor, or use its ```addAgent``` method), and
-initialize the agents with their initial states using its ```setState``` method.
+the constructor, or use its [[addAgent method|Population#Add-an-agent]], and
+initialize the agents with their initial states using its [[setState method|Population#Set-the-state-of-an-agent]].
 
 We then attach ([[schedule|Agent#Schedule-an-event]]) events to agents (possibly to the populations or
 the simulation object too), so that these events change the agents' state.
@@ -48,8 +48,8 @@ transitions, using rules defined by the [[addTransition method|Simulation#Add-a-
 the [Simulation](Simulation) class.
 
 At last, we add loggers to the simulation using
-the [Simulation](Simulation) class' [[addLogger method|Simulation#Add-a-logger]] and either [newCounter](newCounter) or
-[newStateLogger](newStateLogger). At last, run the simulation using
+the [[Simulation class' addLogger method|Simulation#Add-a-logger]] and either the [[newCounter function|Logger#Create-a-counter]] or
+[[newStateLogger function|Logger#Create-a-state-logger]]. At last, run the simulation using
 its [[run method|Simulation#Run-the-simulation]], which returns the observations of the loggers
 at the requested time points as a data.frame object.
 
