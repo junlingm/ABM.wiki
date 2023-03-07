@@ -7,7 +7,7 @@ In addition, this framework is a general event-based framework.  Yet this framew
 # Agent
 The concept of this framework is agent, which is an object of the [Agent](Agent)
 class. An agent maintains its own state, which is a named R list storing any
-R values in it. (see [State](State)). The main task of an agent is to manage events
+R values in it. (see [[State of an agent|Agent#State-of-an-agent]]. The main task of an agent is to manage events
 (see [Event](Event)), and handle them in chronological order.
 
 # Population
