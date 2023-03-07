@@ -55,4 +55,6 @@ at the requested time points as a data.frame object.
 # Examples
   1. [Simulate an SIR model using the Gillespie method](Gillespie-SIR)
   2. [Simulate an agent based SEIR model](Agent-SEIR)
+  3. [Simulate a multi-group SEIR model](Agent-Multigroup)
+  4. [Simulate a contact network SIR model](Agent-Network-SIR)
 
