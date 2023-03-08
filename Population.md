@@ -14,16 +14,17 @@ This class inherits the [Agent class](Agent), i.e., a population is itself an ag
 
 ### Usage
 ```
-    initialize = function(population)
+    initialize = function(population=0, initializer=NULL)
 ```
 
 ### Argument 
  * population: either an external pointer pointing to a population object returned from [newPopulation](#newPoulation), or an integer 
- specifying the population size.
+ specifying the population size, or a list.
+
+ * initializer: a function or NULL
  
 ### Details 
-If the ```population``` argument is a number, the population will be created with the number of agents in it. These agents have an empty state upon created. Note that agents can be added later by the [$addAgent](#Add-an-agent) method. The initial population size is for convenience, not required.
-
+If population is a number (the population size), then initializer can be a function that take the index of an agent and return its initial state.  If it is a list, the length is the population size, and each element corresponds to the initial state of an agent (with the same index), and in this case, the initializer is ignored.
 
 ## Add an agent
 
