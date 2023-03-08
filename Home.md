@@ -59,3 +59,7 @@ at the requested time points as a data.frame object.
   3. [Simulate a multi-group SEIR model](Agent-Multigroup)
   4. [Simulate a contact network SIR model](Agent-Network-SIR)
 
+# Roadmap
+  * Version 0.1: initial implementation
+  * Version 0.2: initializers for the state of agents in the population
+  * Version 0.3: Work in progress, to implement removing agent from a population, which also allows agent deaths.
