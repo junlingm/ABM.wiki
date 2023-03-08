@@ -19,14 +19,12 @@ This class inherits the [Agent class](Agent), i.e., a population is itself an ag
 
 ### Argument 
  * population: either an external pointer pointing to a population object returned from [newPopulation](#newPoulation), or an integer 
- specifying the population size, or a list (since V0.2).
+ specifying the population size, or a list
 
- * initializer: a function or NULL (since V0.2)
+ * initializer: a function or NULL
  
 ### Details 
 If population is a number (the population size), then initializer can be a function that take the index of an agent and return its initial state.  If it is a list, the length is the population size, and each element corresponds to the initial state of an agent (with the same index), and in this case, the initializer is ignored.
-
-The initializer (both function and list) are available since V0.2.
 
 ## Add an agent
 
