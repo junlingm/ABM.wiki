@@ -13,13 +13,13 @@ In addition, it also manages all the transitions, using its ```addTransition``` 
 ```
 
 ### Arguments
- * simulation: can be either an external pointer pointing to a population object returned from newSimulation, or an integer specifying the population size, or a list (since 0.2).
- * initializer: a function or NULL (Since 0.2)
+ * simulation: can be either an external pointer pointing to a population object returned from newSimulation, or an integer specifying the population size, or a list (since V0.2).
+ * initializer: a function or NULL (since V0.2)
  
 ### Details
 If simulation is a number (the population size), then initializer can be a function that take the index of an agent and return its initial state. If it is a list, the length is the population size, and each element corresponds to the initial state of an agent (with the same index), and in this case, the initializer is ignored.
 
-The initializer (both function and list) are available since 0.2.
+The initializer (both function and list) are available since V0.2.
 
 ## Run the simulation
 
