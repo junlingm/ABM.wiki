@@ -61,5 +61,5 @@ at the requested time points as a data.frame object.
 
 # Roadmap
   * Version 0.1: initial implementation
-  * Version 0.2: initializers for the state of agents in the population
-  * Version 0.3: Work in progress, to implement removing agent from a population, which also allows agent deaths.
+  * Version 0.2: initializers for the state of agents in the population (current)
+  * Future: implement removing agent from a population, which also allows agent deaths and moving between populations.
