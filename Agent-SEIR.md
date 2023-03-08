@@ -17,11 +17,9 @@ If a state is specified as an R value that is not a list, it is equivalent to a 
 
 The following create a simulation with ```n``` agents, and initialize the states of the agent (the first 5 as list("I"), and the following are list("S")).
 
+Since version 0.2, the constructor of [Simulation](Simulation) accepts an initializer, which is a function taking an agent index (starting from 1) and return the initial state of the agent.
 ```r
-  sim = Simulation$new(n)
-  for (i in 1:n) {
-    sim$setState(i, if (i <= 5) "I" else "S")
-  }
+  sim = Simulation$new(n, function(i) if (i <= 5) "I" else "S")
 ```
 
 ## Counters
