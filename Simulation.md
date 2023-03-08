@@ -17,7 +17,7 @@ In addition, it also manages all the transitions, using its ```addTransition``` 
  * initializer: a function or NULL
  
 ### Details
-If simulation is a number (the population size), then initializer can be a function that take the index of an agent and return its initial state. If it is a list, the length is the population size, and each element corresponds to the initial state of an agent (with the same index).
+If simulation is a number (the population size), then initializer can be a function that take the index of an agent and return its initial state. If it is a list, the length is the population size, and each element corresponds to the initial state of an agent (with the same index), and in this case, the initializer is ignored.
 
 ## Run the simulation
 
