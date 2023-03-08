@@ -9,13 +9,15 @@ In addition, it also manages all the transitions, using its ```addTransition``` 
 ### Usage
 
 ```
-    initialize = function(simulation = NULL, size=0)
+    initialize = function(simulation = 0, initializer=NULL)
 ```
 
 ### Arguments
- * simulation: an external pointer pointing to a simulation object. If not NULL, it wraps an external pointer. If it is NULL, it will
-create an object then wraps it. If it is a numeric value, then it is equivalent to size=simulation and simulation=NULL 
- * size: the population size, a nonnegative integer
+ * simulation: can be either an external pointer pointing to a population object returned from newSimulation, or an integer specifying the population size, or a list.
+ * initializer: a function or NULL
+ 
+### Details
+If simulation is a number (the population size), then initializer can be a function that take the index of an agent and return its initial state. If it is a list, the length is the population size, and each element corresponds to the initial state of an agent (with the same index).
 
 ## Run the simulation
 
