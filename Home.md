@@ -58,6 +58,7 @@ at the requested time points as a data.frame object.
   2. [Simulate an agent based SEIR model](Agent-SEIR)
   3. [Simulate a multi-group SEIR model](Agent-Multigroup)
   4. [Simulate a contact network SIR model](Agent-Network-SIR)
+  5. [Simulate contact tracing on an SIR model](Contact-Tracing-SIR)
 
 # Roadmap
   * Version 0.1: initial implementation
