@@ -1,4 +1,4 @@
-# A SIR Model for Contact Tracing
+# An SIR Model for Contact Tracing
 
 ## Contact Tracing
 
