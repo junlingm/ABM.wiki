@@ -79,7 +79,7 @@ We count the agent sin each of the "S", "I", "T", "X", "Q", and "S" state.
 
 ## Run the simulation
 
-```
+```r
 result = sim$run(0:200)
 print(result)
 ```
