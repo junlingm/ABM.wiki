@@ -56,7 +56,8 @@ We count the agent sin each of the "S", "I", "T", "X", "Q", and "S" state.
 Note that we use a R function to generate the quarantine period. This function takes the current time as the input, and returns the waiting time for the transition to occur.
 
 ```r
-  sim$addTransition("Q"->"S", function(time) Tq)
+  quarantine.period = function(time) Tq
+  sim$addTransition("Q"->"S", quarantine.period)
   sim$addTransition("I"->"R", gamma)
   sim$addTransition("I"->"T", tau)
   sim$addTransition(
