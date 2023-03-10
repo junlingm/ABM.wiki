@@ -54,6 +54,7 @@ We count the agent sin each of the "S", "I", "T", "X", "Q", and "S" state.
 ## Transitions and callbacks
 
 ```r
+  sim$addTransition("Q"->"S", gamma)
   sim$addTransition("I"->"R", gamma)
   sim$addTransition("I"->"T", tau)
   sim$addTransition(
@@ -65,13 +66,18 @@ We count the agent sin each of the "S", "I", "T", "X", "Q", and "S" state.
       sc$contacts = c(sc$contacts, agent)
       setState(agent, sa)
       setState(contact, sc)
+      runif(1) < sigma
     })
   sim$addTransition(
     "T"->"X", theta, 
     changed_callback = function(time, agent) {
       for (c in getState(agent)$contacts) {
-        if (matchState(c, "I") && runif(1) < p) {
-          setState(c, "T")
+        if (runif(1) < p) {
+          if (matchState(c, "S")) {
+            setState(c, "Q")
+          } else if (matchState(c, "I")) {
+            setState(c, "T")
+          }
         }
       }
     })
