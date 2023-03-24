@@ -54,12 +54,13 @@ its [[run method|Simulation#Run-the-simulation]], which returns the observations
 at the requested time points as a data.frame object.
 
 # Examples
-  1. [Simulate an SIR model using the Gillespie method](Gillespie-SIR)
-  2. [Simulate an agent based SEIR model](Agent-SEIR)
-  3. [Simulate a multi-group SEIR model](Agent-Multigroup)
-  4. [Simulate a contact network SIR model](Agent-Network-SIR)
-  5. [Simulate contact tracing on an SIR model](Contact-Tracing-SIR)
-  6. [Simulate a household SEIR model](Household-SEIR)
+  1. [An SIR model using the Gillespie method](Gillespie-SIR)
+  2. [An agent based SEIR model](Agent-SEIR)
+  3. [A multi-group SEIR model](Agent-Multigroup)
+  4. [A contact network SIR model](Agent-Network-SIR)
+  5. [Contact tracing on an SIR model](Contact-Tracing-SIR)
+  6. [A household SEIR model](Household-SEIR)
+  7. [A SIR model with births and deaths](SIR-Births-Deaths)
 
 # Roadmap
   * Version 0.1: initial implementation
