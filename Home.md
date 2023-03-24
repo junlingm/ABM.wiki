@@ -60,7 +60,7 @@ at the requested time points as a data.frame object.
   4. [A contact network SIR model](Agent-Network-SIR)
   5. [Contact tracing on an SIR model](Contact-Tracing-SIR)
   6. [A household SEIR model](Household-SEIR)
-  7. [A SIR model with births and deaths](SIR-Births-Deaths)
+  7. [An SIR model with births and deaths](SIR-Births-Deaths)
 
 # Roadmap
   * Version 0.1: initial implementation
