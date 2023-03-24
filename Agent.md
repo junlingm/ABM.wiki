@@ -53,6 +53,35 @@ The agent itself to chain actions.
 ### Return value
 The agent itself to chain actions.
 
+## Leaving a population
+
+### Usage
+```r
+    leave = function()
+```
+
+### Return value
+the agent itself
+
+### Details
+When an agent leaves a population, it is not in the simulation any more. If it does not enter another population, it is then considered dead.
+
+## Set the time of death
+
+### Usage
+```r
+    setDeathTime = function(time)
+```
+
+### Argument
+ * time: the time of death, a numeric value
+
+### Return value
+the agent itself
+
+### Details
+At the time of death, the agent is removed from the simulation. Calling it multiple times causes the agent to die at the earliest time.
+
 ## Active Fields
 
 ### State
@@ -70,4 +99,159 @@ In this framework, a state is an R list, each named component is called a domain
 ## Matching states
 A state can be matched to an R list (called a rule in this case). The state matches the rule if and only if each domain (names of the list) in rule has the same value as in state. The domains in domains of the state not listed in rule are not matched. In addition, to match to a rule, the domain values must be either a number or a character. This is usefulfor identifying state changes. See 
 [[the newCounter function|Logger#Create-a-counter]] and the [[Simulation class' addTransition method|Simulation#Add-a-transition]] for more details.
+
+# The R functions
+## newAgent
+
+### Usage
+```r
+   newAgent = function(state, death_time)
+```
+### Arguments
+ * state: a list giving the initial state of the agent, or NULL (an empty list)
+ * death_time: the death time for the agent, an optional numeric value.
+
+# Return value
+an external pointer pointing to the agent
+
+### Details 
+Setting death_time is equivalent to calling the [setDeathTime](#setDeathTime) function.
+
+## getID
+
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+
+### Return value
+an integer value
+
+### Details 
+Before an agent is added to a population, its id is 0. After it is added, its id is the index in the population 
+(starting from 1). If agent is an R6 object, then we should either use ```agent$id``` or use ```getID(agent$get)```
+
+## getState
+
+Get the sate of an agent. In this framework, a state is a list, each named component is called a domain. This function only updates the values of the domain given in the "value" list, while leave the other components not in the "value" list unchanged.
+
+### Usage
+```r
+   getState = function(agent)
+```
+
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+
+### Return value
+a list holding the state
+
+### Details `
+If agent is an R6 object, then we should either use ```agent$schedule(event)```, or use ```schedule(agent$get, event)```
+
+## setState
+
+set the state of an agent. In this framework, a state is a list, each named component is called a domain. This function only updates the values of the domain given in the "value" list, while leave the other components not in the "value" list unchanged.
+
+### Usage
+```r
+   setState = function(agent, state)
+```
+
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+ * state: a list giving the components of the state to be undated.
+
+### Return value
+the agent itself
+
+### Details 
+If agent is an R6 object, then we should either use ```agent$schedule```, or use ```schedule(agent$get, event)```
+
+## matchState
+
+Check if the state of the agent matches the rule.
+
+### Usage
+```r
+   matchState = function(agent, rule)
+```
+
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+ * rule a list holding the state to match against
+
+@return a logical value
+
+### details The state of an agent matches the rule if and only if each domain (names of the
+list) in rule has the same value as in state. The domains in domains of the 
+state not listed in rule are not matched
+
+## schedule
+
+### Usage
+```r
+   schedule = function(agent, event)
+```
+
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+ * event: an external pointer returned by the newEvent function
+
+### Return value
+the agent itself
+
+### Details 
+If agent is an R6 object, then we should use either  ```agent$schedule(event)``` or ```schedule(agent$get, event)```. Similarly, if event is an R6 object, then we should use 
+```schedule(agent, event$get)```
+
+## unschedule
+### Usage
+```r
+   unschedule = function(agent, event)
+```
+
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+ * event: an external pointer returned by the newEvent function
+
+### Return value
+the agent itself
+
+### Details 
+If agent is an R6 object, then we should use either ```agent$unschedule(event)``` or ```unschedule(agent$get, event)```. Similarly, if event is an R6 object, then we should use ```unschedule(agent, event$get)```
+
+## clearEvents
+
+### Usage
+```r
+   clearEvents = function(agent)
+```
+
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+
+### Return value
+the agent itself
+
+### Details 
+If agent is an R6 object, then we should use either ```agent$clearEvents()``` or ```clearEvents(agent$get)```
+
+## leave
+Cause the agent to leave the population it was in. Without entering another population, it leaves the simulation.
+
+### Usage
+```r
+   leave = function(agent)
+```
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a 
+
+## setDeathTime
+### Usage
+```r
+   setDeathTime = function(agent, time)
+```
+### Arguments
+ * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a population.
+ * time: the death time for the agent, a numeric value.
+
 
