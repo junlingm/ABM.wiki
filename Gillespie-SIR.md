@@ -45,9 +45,6 @@ reschedule = function(time, agent) {
   t.rec = time + wait.exp(gamma*state$I)
   schedule(agent, newEvent(t.rec, handler.recover))
 }
-
-# schedule an infection event and a recovery event
-reschedule(0, sim$get, sim$state)
 ```
 
 ## Events
@@ -91,6 +88,13 @@ sim$addLogger(newStateLogger("I", NULL, "I"))
 sim$addLogger(newStateLogger("R", sim$get, "R"))
 ```
 
+## schedule the first event
+
+```r
+# schedule an infection event and a recovery event
+reschedule(0, sim$get, sim$state)
+```
+ 
 ## Run the simulation and get the observations
 
 The ```run``` method takes a vector of observation times, run the simulation, and return a data.frame of observations.
