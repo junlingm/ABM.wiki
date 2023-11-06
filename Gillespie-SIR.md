@@ -92,7 +92,7 @@ sim$addLogger(newStateLogger("R", sim$get, "R"))
 
 ```r
 # schedule an infection event and a recovery event
-reschedule(0, sim$get, sim$state)
+reschedule(0, sim$get)
 ```
  
 ## Run the simulation and get the observations
