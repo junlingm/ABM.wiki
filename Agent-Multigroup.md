@@ -16,7 +16,7 @@
 
 The state of an agent is an R list. At most one of the value can be unnamed, others must be named. The names are called domains, and their values can be any R value.
 
-In this example, there are two domains, an unnamed by denoting the infections status, and a named one specifying the group it is in.
+In this example, there are two domains, an unnamed one denoting the infections status, and a named one specifying the group it is in.
 
 ```r
   # initialize a simulation with N agents
