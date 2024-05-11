@@ -62,13 +62,15 @@ Note that we use a R function to generate the quarantine period. This function t
   sim$addTransition("I"->"T", tau)
   sim$addTransition(
     "I" + "S" -> "I" + "I" ~ m, beta,
-    changed_callback = function(time, agent, contact) { 
+    to_change_callback = function(time, agent, contact) { 
       sa = getState(agent)
       sa$contacts = c(sa$contacts, contact)
       sc = getState(contact)
       sc$contacts = c(sc$contacts, agent)
       setState(agent, sa)
       setState(contact, sc)
+      # this callback returns a boolean variable indicating whether this
+      # event should happen.
       runif(1) < sigma
     })
   sim$addTransition(
