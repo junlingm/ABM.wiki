@@ -1,5 +1,10 @@
 # An Agent Based SEIR Model
 
+## Use the package
+```r
+library(ABM)
+```
+
 ## Parameter values
 
 ```r
