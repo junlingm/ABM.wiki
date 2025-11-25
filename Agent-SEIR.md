@@ -38,6 +38,7 @@ A state matches if the the corresponding domains in "from" (or "to") have identi
 
 ```r
   sim$addLogger(newCounter("S", "S"))
+  sim$addLogger(newCounter("E", "E"))
   sim$addLogger(newCounter("I", "I"))
   sim$addLogger(newCounter("R", "R"))
 ```
