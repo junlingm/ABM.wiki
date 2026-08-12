@@ -1,118 +1,90 @@
 # Contact Class
- 
-This is an R6 class that implements a contact pattern in R
 
-The main task of the class is to return the contacts of a given agent. Each
-object of this class is associated to a [population](Population). A population may have
-multiple contacts attached, e.g., a random mixing contact pattern and a
-network contact pattern.
+A contact pattern supplies the possible contacts of an agent. Each pattern is
+owned by one [Population](Population), and a population may have multiple
+patterns, such as random mixing, household contacts, and a social network.
 
-This class must be subclassed in order to implement specific functionality.
-To subclass, we must implement three methods, namely contact, addAgent, and
-build. See more details in the documentation of each method.
+Since version 0.6, a contact has two properties used when registering contact
+transitions:
 
-## Constructor
+- `rate`: a numeric exponential rate, a function returning a waiting time, or
+  a `WaitingTime` object;
+- `type`: a non-empty string identifying the pattern.
 
-### Usage
-```
-    initialize = function()
-```
+Contact transitions refer to the type string. This keeps transition rules
+independent of a particular `Contact` object.
 
-## The contacts of an agent
+## Built-in contact patterns
 
-### Usage
-```
-    contact = function(time, agent)
-```
-### Arguments
- * time: the current time in the simulation, a number
- * agent: the agent whose contacts are requested. An external pointer
+### Random mixing
 
-### Return value
-a list of external pointers pointing to the contacting agents 
-
-### Details 
-This method must 
-## Add an agent
-
-### Usage
-```
-    addAgent = function(agent)
-```
-### Argument
- * agent: the agent whose contacts are requested. An external pointer
-
-### Details 
-When an agent is added to a population, it is added to each of the contact patterns. When a contact pattern is added to a population, all agents in a population is added to the contact pattern, one by one. 
-
-Note that, immediately before the simulation is run, while reporting the states to the simulation object, the population will call the build method for each Contact object. Thus a contact object may choose to ignore addin agents before build is called, and handle all agents within the finalize method. However, the contact object must handle adding an agent after build is called.
-
-## Build the contact pattern
-
-### Usage
-```
-    build = function()
-```
-### Details 
-This method is called immediately before the simulation is run, when the attached population reports the states to the simulation object. Thus this method can be considered as a callback function to notify the contact object the population state, such as its agents, states, events, and contact patterns are all initialized, so the contact pattern should finish initialization, for example, building the contact network. 
-
-This is needed because some contact patterns, such as a configuration-model contact network, cannot be built while adding agents one by one. It must be generated when all agents are present. This is unlike the Albert-Barabasi networkm which can be built while adding the agents.
-
-When the function is called, the active field ```private$population``` field is available, which is the population that it is attached to.
-
-## Active Fields 
-
-### The C++ Pointer
-```$get``` is the external pointer pointing to the C++ RContact object.
-
-### Attached to a population
-```$attached``` is a logical value indicating whether the object has been attached
-to a population
-
-# Exposed C++ Functions
-
-## Creates a random mixing pattern
-
-### Usage
-```
-   newRandomMixing = function()
+```r
+newRandomMixing(rate = NULL, type = "contact")
 ```
 
-### Return value
-an external pointer. 
-
-### Details
-The returned external pointer can then be passed to the [[addContact method|Populaton#Add-a-contact-pattern]] of a population (or simulation).
-
-### examples
-```
-# creates a simulation with 100 agents
-sim = Simulation$new(100)
-# add a random mixing contact pattern for these agents.
-sim$addContact(newRandomMixing())
+```r
+sim <- Simulation$new(100)
+sim$addContact(newRandomMixing(rate = 0.4, type = "random"))
 ```
 
-## Creates a random network using the configuration model
+### Configuration-model network
 
-### Usage
+```r
+newConfigurationModel(rng, rate = NULL, type = "contact")
 ```
-  newConfigurationModel = function(rng)
-```
-### Argument
- * rng: a function that generates random degrees. Please see the Details sub-sub-section below.
 
-### Return value
-an external pointer.
+`rng(n)` must return `n` degrees. Stubs are randomly paired; self-loops,
+duplicate edges, and a final unmatched stub are dropped.
 
-### Details 
-The function ```rng``` should take exactly one argument ```n``` for the number of degrees
-to generate, and should return an integer vector of length n.
+```r
+sim <- Simulation$new(100)
+sim$addContact(newConfigurationModel(
+  rng = function(n) rpois(n, 5),
+  rate = 0.1,
+  type = "network"
+))
+```
 
-### Example
-The following example generates the degrees for a Poisson random network with a mean degree 5.
+Adding the same contact object to a population more than once is a no-op.
+
+## Defining an R contact pattern
+
+Subclass `Contact` and call the parent constructor with the rate and type:
+
+```r
+MyContact <- R6::R6Class(
+  "MyContact",
+  inherit = Contact,
+  public = list(
+    initialize = function(rate, type = "custom") {
+      super$initialize(rate = rate, type = type)
+    },
+    build = function() {},
+    contact = function(time, agent) list(),
+    addAgent = function(agent) {},
+    remove = function(agent) {}
+  )
+)
 ```
-# creates a simulation with 100 agents
-sim = Simulation$new(100)
-# add a Poisson network with a mean degree 5
-sim$addContact(newConfigurationModel(function(n) rpois(n, 5)))
-```
+
+The overridable methods are:
+
+- `build()`: finish constructing the pattern after it is attached;
+- `contact(time, agent)`: return a list of borrowed agent pointers;
+- `addAgent(agent)`: incorporate an agent added after attachment;
+- `remove(agent)`: remove an agent that leaves the population.
+
+During `build()`, the inherited private field `private$population` contains a
+borrowed pointer to the attached population. Agent pointers supplied to these
+callbacks are also borrowed: store them only while their population membership
+remains valid.
+
+## Active fields
+
+- `$type` returns the contact type.
+- `$get` returns the underlying C++ external pointer.
+- `$attached` reports whether the contact is currently attached.
+
+An R contact object is retained by its population for as long as it is
+attached, so dropping the caller's R variable does not destroy an active
+contact pattern.

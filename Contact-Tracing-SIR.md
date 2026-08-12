@@ -1,99 +1,130 @@
-# An SIR Model for Contact Tracing
+# Contact Tracing in an SIR Model
 
-## Contact Tracing
+This model records contacts made by infectious agents, diagnoses infections,
+and traces contacts of diagnosed cases. The contact rate and transmission
+probability are separate: `beta` controls how often contacts occur, while
+`susceptibility` controls whether a contact transmits infection.
 
-To incorporate contact tracing in an SIR model, we need to track the contacts that each patient made during their infectious period. So we need an additional domain in the state of agent to track the contacts. In addition, a patient may contact a susceptible individual and not transmit the disease. In the standard SIR model, such a contact does not change the disease dynamics, and thus can be ignored by tracking only infectious contacts. That is, the transmission rate in the standard SIR model is a product of the contact rate (here denoted ```beta```) and the transmission probability per contact. Here we need to split these two quantities, because contacted susceptible agents may be contact traced and put into quarantine, potentially (albeit slightly) affecting disease dynamics by reducing the susceptible population. We thus need a new parameter ```sigma``` to denote the susceptibility. We assume a randomly mixed population.
-
-To incorporate the susceptibility into the simulation, we will use the to_change_callback argument when specifying a state transition caused by a contact. The callback can be an R function that takes three arguments: 
-  * time: the current time
-  * agent: the agent initiating the contact
-  * contact the agent being contacted
-This callback function should return a logical value. TRUE means that the state transition will occur, and FALSE prevents it.
-
-Thus, our callback should generate a Bernoulli random variable with the success probability ```alpha``` to determine if the transmission will occur. No matter occurring or not, we will add the contact to the contact list of the agent, and vice versa.
-
-We assume that each patient recover with a rate ```gamma```, and are diagnosed with a rate ```tau``` (with a state "T"). Each diagnosed infectious agent (with a state "T") triggers contact tracing after an exponentially distributed waiting time (with a rate ```theta```), for simplicity. Because the contact tracing is only triggered once, after triggering, we change the state of the patient to "X", so that tracing will not be triggered again. 
-
-When a diagnosed patient triggers contact tracing, their contact list is examined, and each contact is traced with a probability ```p``` (called the contact tracing coverage probability). If the contact is susceptible (with a state "S"), they are put into quarantine (with a state "Q"). If they have a state "I", it is immediately diagnosed (and their state changes to "T"). Q quarantined susceptible agent leaves quarantine after exactly ```Tq``` days.
-
-Note that this mode is a extension of the one introduced in [1], with the quarantine of susceptible contacts.
-
-## Parameter values
+## Parameters and initialization
 
 ```r
-  N=10000 # the population size
-  p = 0.2 # the contact tracing coverage probability
-  beta = 0.8 # the contact rate
-  sigma = 0.5 # the susceptibility, i.e., the probability of transmission per contact
-  gamma = 0.1 # the recovery rate
-  tau = 0.15 # the diagnose rate
-  I0 = 20 # the initial number of infections
-  theta = 1 # the contact tracing rate for diagnosed patients
-  Tq = 14 # the quarantine period
+library(ABM)
+
+N <- 10000
+I0 <- 20
+p <- 0.2
+beta <- 0.8
+susceptibility <- 0.5
+gamma <- 0.1
+tau <- 0.15
+theta <- 1
+quarantine_period <- 14
+
+sim <- Simulation$new(N, function(i) {
+  list(if (i <= I0) "I" else "S", contact_ids = integer())
+})
+sim$state <- list(
+  S = N - I0, I = I0, T = 0, X = 0, Q = 0, R = 0
+)
+for (name in names(sim$state))
+  sim$addLogger(name)
+
+sim$addContact(newRandomMixing(rate = beta, type = "random"))
 ```
 
-## Initialize the simulation
-
-Here we use an initializer function to initialize each agent. The first I0 agents are initially infectious, and the remaining are susceptible. Each agent initially has an empty contract list, as disease transmission at not started yet.
-
-We count the agent sin each of the "S", "I", "T", "X", "Q", and "S" state.
-```r
-  sim = Simulation$new(N, function(i) {
-    list(if (i<I0) "I" else "S", contacts=list())
-  })
-  sim$addLogger(newCounter("S", "S"))
-  sim$addLogger(newCounter("I", "I"))
-  sim$addLogger(newCounter("T", "T"))
-  sim$addLogger(newCounter("X", "X"))
-  sim$addLogger(newCounter("Q", "Q"))
-  sim$addLogger(newCounter("R", "R"))
-  m = newRandomMixing()
-  sim$addContact(m)
-```
+Contact callbacks receive borrowed external pointers. These pointers expire
+when the callback returns, so the model stores stable agent IDs rather than R
+external-pointer objects. This example has no migration or deaths, so initial
+IDs can be resolved with `sim$agent(id)` later.
 
 ## Transitions and callbacks
 
-Note that we use a R function to generate the quarantine period. This function takes the current time as the input, and returns the waiting time for the transition to occur.
+```r
+sim$addTransition(
+  "Q" -> "S",
+  function(time) quarantine_period,
+  logging = list(dec("Q"), inc("S"))
+)
+sim$addTransition(
+  "I" -> "R",
+  gamma,
+  logging = list(dec("I"), inc("R"))
+)
+sim$addTransition(
+  "I" -> "T",
+  tau,
+  logging = list(dec("I"), inc("T"))
+)
+
+sim$addTransition(
+  "I" + "S" -> "I" + "I" ~ "random",
+  to_change_callback = function(time, agent, contact) {
+    agent_state <- getState(agent)
+    agent_state$contact_ids <- unique(c(
+      agent_state$contact_ids,
+      getID(contact)
+    ))
+    setState(agent, agent_state)
+
+    contact_state <- getState(contact)
+    contact_state$contact_ids <- unique(c(
+      contact_state$contact_ids,
+      getID(agent)
+    ))
+    setState(contact, contact_state)
+
+    runif(1) < susceptibility
+  },
+  logging = list(dec("S"), inc("I"))
+)
+```
+
+Tracing changes contacted agents directly rather than through a transition, so
+the callback also adjusts the simulation counters explicitly:
 
 ```r
-  quarantine.period = function(time) Tq
-  sim$addTransition("Q"->"S", quarantine.period)
-  sim$addTransition("I"->"R", gamma)
-  sim$addTransition("I"->"T", tau)
-  sim$addTransition(
-    "I" + "S" -> "I" + "I" ~ m, beta,
-    to_change_callback = function(time, agent, contact) { 
-      sa = getState(agent)
-      sa$contacts = c(sa$contacts, contact)
-      sc = getState(contact)
-      sc$contacts = c(sc$contacts, agent)
-      setState(agent, sa)
-      setState(contact, sc)
-      # this callback returns a boolean value indicating whether this
-      # event should happen.
-      runif(1) < sigma
-    })
-  sim$addTransition(
-    "T"->"X", theta, 
-    changed_callback = function(time, agent) {
-      for (c in getState(agent)$contacts) {
-        if (runif(1) < p) {
-          if (matchState(c, "S")) {
-            setState(c, "Q")
-          } else if (matchState(c, "I")) {
-            setState(c, "T")
-          }
-        }
+change_count <- function(from, to) {
+  counts <- sim$state
+  counts[[from]] <- counts[[from]] - 1
+  counts[[to]] <- counts[[to]] + 1
+  sim$state <- counts
+}
+
+sim$addTransition(
+  "T" -> "X",
+  theta,
+  changed_callback = function(time, agent) {
+    for (id in getState(agent)$contact_ids) {
+      contact <- sim$agent(id)
+      if (runif(1) >= p)
+        next
+
+      if (matchState(contact, "S")) {
+        setState(contact, "Q")
+        change_count("S", "Q")
+      } else if (matchState(contact, "I")) {
+        setState(contact, "T")
+        change_count("I", "T")
       }
-    })
+    }
+  },
+  logging = list(dec("T"), inc("X"))
+)
 ```
+
+For models with migration or removal, store a model-level identifier and use a
+registry that resolves it to a current agent instead of assuming ID equals
+population index.
 
 ## Run the simulation
 
 ```r
-result = sim$run(0:200)
+result <- sim$run(0:200)
 print(result)
 ```
 
 ## Reference
-[1] Bednarski S, Cowen LLE, Ma J, Philippsen T, van den Driessche P, Wang M. A contact tracing SIR model for randomly mixed populations. J Biol Dyn. 2022 Dec;16(1):859-879. doi: 10.1080/17513758.2022.2153938. PMID: 36522826.
+
+Bednarski S, Cowen LLE, Ma J, Philippsen T, van den Driessche P, Wang M.
+“A contact tracing SIR model for randomly mixed populations.” *Journal of
+Biological Dynamics* 16 (2022): 859–879.

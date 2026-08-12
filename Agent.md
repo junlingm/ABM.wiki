@@ -56,7 +56,7 @@ The agent itself to chain actions.
 ## Leaving a population
 
 ### Usage
-```r
+```
     leave = function()
 ```
 
@@ -69,7 +69,7 @@ When an agent leaves a population, it is not in the simulation any more. If it d
 ## Set the time of death
 
 ### Usage
-```r
+```
     setDeathTime = function(time)
 ```
 
@@ -88,7 +88,8 @@ At the time of death, the agent is removed from the simulation. Calling it multi
 The field ```$state``` can access or change the state of an agent
 
 ### ID
-The field ```$id``` retrieves the ID of an agent. Each agent in a population gets a unique ID in the population.
+The field ```$id``` retrieves the agent ID. IDs are assigned by the simulation
+and are unique within that simulation.
 
 ### The C++ Pointer
 The field ```$get``` retrieves the C++ pointer to the C++ Agent object.
@@ -97,14 +98,28 @@ The field ```$get``` retrieves the C++ pointer to the C++ Agent object.
 In this framework, a state is an R list, each named component is called a domain. The value of a domain can be any R value. The list can be at most one unnamed value, which corresponds to a domain with no name. This is useful if there is only one domain.
 
 ## Matching states
-A state can be matched to an R list (called a rule in this case). The state matches the rule if and only if each domain (names of the list) in rule has the same value as in state. The domains in domains of the state not listed in rule are not matched. In addition, to match to a rule, the domain values must be either a number or a character. This is usefulfor identifying state changes. See 
-[[the newCounter function|Logger#Create-a-counter]] and the [[Simulation class' addTransition method|Simulation#Add-a-transition]] for more details.
+A state can be matched to an R list (called a rule in this case). The state
+matches when every domain named by the rule has the same value in the agent's
+state; additional state domains are ignored. Rule values used for direct
+comparison must be numeric or character. See the
+[[Simulation class' addTransition method|Simulation#Add-a-transition]] for
+details. Transition output is updated with `inc()` and `dec()` as described on
+the [logging page](Logger).
+
+## External-pointer lifetime
+
+Pointers received by R event handlers, transition callbacks, and contact
+callbacks are borrowed. They are valid only for that callback unless the API
+explicitly returns an R-owned object. Do not retain borrowed pointers in agent
+state or another R object for later use; store a stable model identifier and
+resolve it when needed instead. Pointers returned by `population$agent(i)` are
+valid only while that agent remains in the same population membership.
 
 # The R functions
 ## newAgent
 
 ### Usage
-```r
+```
    newAgent = function(state, death_time)
 ```
 ### Arguments
@@ -134,7 +149,7 @@ Before an agent is added to a population, its id is 0. After it is added, its id
 Get the sate of an agent. In this framework, a state is a list, each named component is called a domain. This function only updates the values of the domain given in the "value" list, while leave the other components not in the "value" list unchanged.
 
 ### Usage
-```r
+```
    getState = function(agent)
 ```
 
@@ -152,7 +167,7 @@ If agent is an R6 object, then we should either use ```agent$schedule(event)```,
 set the state of an agent. In this framework, a state is a list, each named component is called a domain. This function only updates the values of the domain given in the "value" list, while leave the other components not in the "value" list unchanged.
 
 ### Usage
-```r
+```
    setState = function(agent, state)
 ```
 
@@ -171,7 +186,7 @@ If agent is an R6 object, then we should either use ```agent$schedule```, or use
 Check if the state of the agent matches the rule.
 
 ### Usage
-```r
+```
    matchState = function(agent, rule)
 ```
 
@@ -188,7 +203,7 @@ state not listed in rule are not matched
 ## schedule
 
 ### Usage
-```r
+```
    schedule = function(agent, event)
 ```
 
@@ -205,7 +220,7 @@ If agent is an R6 object, then we should use either  ```agent$schedule(event)```
 
 ## unschedule
 ### Usage
-```r
+```
    unschedule = function(agent, event)
 ```
 
@@ -222,7 +237,7 @@ If agent is an R6 object, then we should use either ```agent$unschedule(event)``
 ## clearEvents
 
 ### Usage
-```r
+```
    clearEvents = function(agent)
 ```
 
@@ -239,7 +254,7 @@ If agent is an R6 object, then we should use either ```agent$clearEvents()``` or
 Cause the agent to leave the population it was in. Without entering another population, it leaves the simulation.
 
 ### Usage
-```r
+```
    leave = function(agent)
 ```
 ### Arguments
@@ -247,11 +262,9 @@ Cause the agent to leave the population it was in. Without entering another popu
 
 ## setDeathTime
 ### Usage
-```r
+```
    setDeathTime = function(agent, time)
 ```
 ### Arguments
  * agent: an external pointer pointing to the agent, e.g., returned by the [newAgent](#newAgent) function or by the getAgent method of a population.
  * time: the death time for the agent, a numeric value.
-
-

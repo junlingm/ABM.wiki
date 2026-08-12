@@ -1,69 +1,77 @@
-# ABM R Package: Agent Based Model Simulation Framework
+# ABM: Agent-Based Model Simulation Framework
 
-The ABM package provides a high-performance, flexible framework for agent-based modeling. It has an easy-to-use state transition mechanism, that makes it especially suitable for modeling agent based models. For example, an SEIR model can be implemented in 18 lines. 
+ABM is a continuous-time, event-driven framework for agent-based models in R.
+Agent states are R lists, interactions are supplied by contact patterns, and
+state transitions schedule and handle events in chronological order.
 
-In addition, this framework is a general event-based framework.  Yet this framework allows the state of an agent to be quite general, described by a R list taking arbitrary R values. The states are modified by events, which can be easily defined. Thus, it is suitable for a wide range of applications, such as implementing  the Gillespie algorithm.
+## Core objects
 
-# Agent
-The concept of this framework is agent, which is an object of the [Agent](Agent)
-class. An agent maintains its own state, which is a named R list storing any
-R values in it. (see [[State of an agent|Agent#State-of-an-agent]]. The main task of an agent is to manage events
-(see [Event](Event)), and handle them in chronological order.
+- An [Agent](Agent) owns a state and a calendar of events.
+- A [Population](Population) owns agents and contact patterns. Populations may
+  be nested.
+- A [Contact](Contact) supplies the possible contacts of an agent and owns the
+  waiting-time distribution for those contact events.
+- A [Simulation](Simulation) is a population with a simulation engine,
+  transition rules, simulation-level state, and output loggers.
 
-# Population
-An object of the [Population](Population) class manages agents and their contacts. The
-contacts of agents are managed by Contact objects. The main functionality for
-a contact object is to provide contacts of a given individuals at a given
-time. For example, the [[newRandomMixing function|Contact#Create-a-random-mixing-pattern) returns such an object that finds a
-random agent in the population as a contact. the effect of contacts on the
-states of agents are defined using a state transition rule. Please see the 
-[[Simulation class' addTransition method|Simulation#Add-a-transition]] of the for more details.
+## Current modeling workflow
 
-# Simulation
-The [Simulation](Simulation) class inherits the [Population](Population) class. So a simulation
-manages agents and their contacts. Thus, the class also inherits the [Agent](Agent)
-class. So a simulation can have its own state, and events attached
-(scheduled) to it. In addition, it also manages all the transitions, using
-its [[addTransition method|Simulation#Add-a-transition]]. At last, it maintains loggers, which record
-(or count) the state changes, and report their values at specified times.
+1. Create a `Simulation`, either from a population size and initializer or
+   from a list containing one initial state per agent.
+2. Initialize numeric simulation-state variables used for output.
+3. Add output columns with `sim$addLogger("state")`.
+4. Add contact patterns with their rates and type names.
+5. Add spontaneous and contact transition rules. Use `inc()` and `dec()` in a
+   rule's `logging` argument to update simulation-state variables when the
+   transition succeeds.
+6. Run the simulation at the desired reporting times.
 
-During a simulation the earliest event in the simulation is picked out,
-unscheduled (detached), and handled, which potentially causes the state
-change of the agent (or another agent in the simulation). The state change is
-then logged by loggers (see [[newCounter|Logger#Create-a-counter]] and
-[[newStateLogger|Logger#Create-a-state-logger]] for more details) that recognize the state
-change.
+```r
+library(ABM)
 
-# Usage
-To use this framework, we start by creating a simulation
-object, populate the simulation with agents (either using the argument in
-the constructor, or use its [[addAgent method|Population#Add-an-agent]], and
-initialize the agents with their initial states using its [[setState method|Population#Set-the-state-of-an-agent]].
+n <- 10000
+I0 <- 10
+beta <- 0.4
+gamma <- 0.2
 
-We then attach ([[schedule|Agent#Schedule-an-event]]) events to agents (possibly to the populations or
-the simulation object too), so that these events change the agents' state.
-For models which agents' states are defined by discrete states, such as the
-SIR epidemic model, the events are managed by the framework through state
-transitions, using rules defined by the [[addTransition method|Simulation#Add-a-transition]] of
-the [Simulation](Simulation) class.
+sim <- Simulation$new(n, function(i) if (i <= I0) "I" else "S")
+sim$state <- list(S = n - I0, I = I0, R = 0)
+sim$addLogger("S")
+sim$addLogger("I")
+sim$addLogger("R")
 
-At last, we add loggers to the simulation using
-the [[Simulation class' addLogger method|Simulation#Add-a-logger]] and either the [[newCounter function|Logger#Create-a-counter]] or
-[[newStateLogger function|Logger#Create-a-state-logger]]. At last, run the simulation using
-its [[run method|Simulation#Run-the-simulation]], which returns the observations of the loggers
-at the requested time points as a data.frame object.
+sim$addContact(newRandomMixing(rate = beta, type = "random"))
+sim$addTransition(
+  "I" + "S" -> "I" + "I" ~ "random",
+  logging = list(dec("S"), inc("I"))
+)
+sim$addTransition(
+  "I" -> "R",
+  gamma,
+  logging = list(dec("I"), inc("R"))
+)
 
-# Examples
-  1. [An SIR model using the Gillespie method](Gillespie-SIR)
-  2. [An agent based SEIR model](Agent-SEIR)
-  3. [A multi-group SEIR model](Agent-Multigroup)
-  4. [A contact network SIR model](Agent-Network-SIR)
-  5. [Contact tracing on an SIR model](Contact-Tracing-SIR)
-  6. [A household SEIR model](Household-SEIR)
-  7. [An SIR model with births and deaths](SIR-Births-Deaths)
+result <- sim$run(0:100)
+```
 
-# Roadmap
-  * Version 0.1: initial implementation
-  * [Version 0.2](https://github.com/junlingm/ABM/releases/tag/v0.2)
-  * [Version 0.3](https://github.com/junlingm/ABM/releases/tag/v0.3)
-  * [Version 0.4](https://github.com/junlingm/ABM/releases/tag/v0.4) (current)
+Before version 0.5, examples commonly used `newCounter()`, explicit
+`newStateLogger()` objects, contact objects in transition formulas, and rates
+on contact transitions. These forms remain temporarily available with
+deprecation warnings. New code should use the interface above.
+
+## Examples
+
+1. [An SIR model using the Gillespie method](Gillespie-SIR)
+2. [An agent-based SEIR model](Agent-SEIR)
+3. [A multi-group SEIR model](Agent-Multigroup)
+4. [A contact-network SIR model](Agent-Network-SIR)
+5. [Contact tracing in an SIR model](Contact-Tracing-SIR)
+6. [A household SEIR model](Household-SEIR)
+7. [An SIR model with births and deaths](SIR-Births-Deaths)
+
+## Releases
+
+- [Version 0.6](https://github.com/junlingm/ABM/tree/0.6)
+- [Version 0.5.1](https://github.com/junlingm/ABM/releases/tag/v0.5.1)
+- [Version 0.5.0](https://github.com/junlingm/ABM/releases/tag/v0.5.0)
+- [Version 0.4.4](https://github.com/junlingm/ABM/releases/tag/v0.4.4)
